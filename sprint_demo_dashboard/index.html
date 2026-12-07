@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprint 14 Demo & Sprint 15 Quality Hub | IndiCentral</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.95); }
+    }
+    .pulse-dot {
+      animation: pulse-slow 2s infinite ease-in-out;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col custom-scrollbar">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold text-white tracking-tight">Home Hub Team · Sprint 14 Demo</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+              Live Sync
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Azure DevOps IndiCentral · Homehub_V1 Phase 1</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="text-right hidden sm:block">
+          <div class="text-xs text-slate-400">Last Synced: <span id="sync-time" class="text-slate-200 font-medium">Loading...</span></div>
+          <div class="text-[11px] text-slate-500" id="sync-status">Connected to Azure DevOps API</div>
+        </div>
+
+        <!-- Refresh Button -->
+        <button id="btn-refresh" onclick="refreshData()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition shadow-sm active:scale-95 disabled:opacity-50">
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          <span>Refresh Now</span>
+        </button>
+
+        <!-- Auto-Refresh Select -->
+        <select id="auto-refresh-select" onchange="toggleAutoRefresh(this.value)" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-lg px-2.5 py-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <option value="0">Auto-refresh: Off</option>
+          <option value="30">Every 30s</option>
+          <option value="60" selected>Every 1 min</option>
+          <option value="300">Every 5 mins</option>
+        </select>
+
+        <!-- PAT / Config Button -->
+        <button onclick="openPatModal()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-medium transition" title="Configure Azure DevOps PAT">
+          ⚙️ PAT Setup
+        </button>
+
+        <!-- Open Azure DevOps -->
+        <a href="https://indilogic.visualstudio.com/IndiCentral/_sprints/backlog/Home%20Hub%20Team/IndiCentral/Homehub_V1/Phase%201/Sprint%2014" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-medium transition">
+          <span>DevOps Board</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- KPI Metric Cards Grid -->
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Sprint 14 Demo Key Metrics</h2>
+        <span class="text-xs text-slate-500">Live aggregated counts</span>
+      </div>
+      
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        
+        <!-- S14 Bugs Closed -->
+        <div onclick="switchTab('tab-s14-bugs', 'Closed')" class="cursor-pointer bg-slate-900 border border-emerald-500/30 hover:border-emerald-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-emerald-400 flex items-center justify-between">
+            <span>Bugs Closed</span>
+            <span class="text-emerald-500/70">✅</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-bugs-closed">27</div>
+          <div class="text-[11px] text-slate-400 mt-1">Sprint 14 Verified</div>
+        </div>
+
+        <!-- S14 Bugs Ready for Testing -->
+        <div onclick="switchTab('tab-s14-bugs', 'Ready for Testing')" class="cursor-pointer bg-slate-900 border border-blue-500/30 hover:border-blue-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-blue-400 flex items-center justify-between">
+            <span>Ready for Testing</span>
+            <span class="text-blue-500/70">🧪</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-bugs-ready-test">32</div>
+          <div class="text-[11px] text-slate-400 mt-1">Fixes in build</div>
+        </div>
+
+        <!-- S14 Bugs In Testing -->
+        <div onclick="switchTab('tab-s14-bugs', 'In Testing')" class="cursor-pointer bg-slate-900 border border-cyan-500/30 hover:border-cyan-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-cyan-400 flex items-center justify-between">
+            <span>Bugs In Testing</span>
+            <span class="text-cyan-500/70">🔍</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-bugs-in-test">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Active QA cycle</div>
+        </div>
+
+        <!-- S14 Bugs Triage & Fixing -->
+        <div onclick="switchTab('tab-s14-bugs', 'Triage')" class="cursor-pointer bg-slate-900 border border-amber-500/30 hover:border-amber-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-amber-400 flex items-center justify-between">
+            <span>Dev Triage / Fix</span>
+            <span class="text-amber-500/70">🛠️</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-bugs-triage-fixing">124</div>
+          <div class="text-[11px] text-slate-400 mt-1">86 Triage + 38 Fixing</div>
+        </div>
+
+        <!-- S14 Stories Completed -->
+        <div onclick="switchTab('tab-s14-stories', 'Completed')" class="cursor-pointer bg-slate-900 border border-purple-500/30 hover:border-purple-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-purple-400 flex items-center justify-between">
+            <span>Stories Done</span>
+            <span class="text-purple-500/70">🚀</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-stories-completed">5</div>
+          <div class="text-[11px] text-slate-400 mt-1">Demo acceptance</div>
+        </div>
+
+        <!-- S14 Stories Ready for Testing -->
+        <div onclick="switchTab('tab-s14-stories', 'Ready for Testing')" class="cursor-pointer bg-slate-900 border border-indigo-500/30 hover:border-indigo-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-indigo-400 flex items-center justify-between">
+            <span>Stories Ready Test</span>
+            <span class="text-indigo-500/70">📦</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-stories-ready-test">27</div>
+          <div class="text-[11px] text-slate-400 mt-1">Dev complete</div>
+        </div>
+
+        <!-- S14 Stories In Testing -->
+        <div onclick="switchTab('tab-s14-stories', 'In Testing')" class="cursor-pointer bg-slate-900 border border-sky-500/30 hover:border-sky-500/60 rounded-xl p-3.5 transition group shadow-sm">
+          <div class="text-xs font-medium text-sky-400 flex items-center justify-between">
+            <span>Stories In Testing</span>
+            <span class="text-sky-500/70">🔬</span>
+          </div>
+          <div class="text-2xl font-black text-white mt-1 group-hover:scale-105 transition origin-left" id="kpi-stories-in-test">3</div>
+          <div class="text-[11px] text-slate-400 mt-1">QA verification</div>
+        </div>
+
+      </div>
+
+      <!-- Sprint 15 Forward Planning Ribbon -->
+      <div class="mt-3 bg-gradient-to-r from-red-950/40 via-amber-950/30 to-slate-900 border border-red-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider border border-red-500/30">
+            Sprint 15 Quality Pipeline
+          </span>
+          <span class="text-xs text-slate-300">
+            Forward defect influx logged during hardening pass:
+          </span>
+        </div>
+        <div class="flex items-center gap-6">
+          <div onclick="switchTab('tab-s15-bugs', 'New')" class="cursor-pointer hover:opacity-80 transition flex items-center gap-2">
+            <span class="text-xs text-slate-400">Bugs in 'New' State:</span>
+            <span class="text-lg font-bold text-red-400 bg-red-950/60 px-2.5 py-0.5 rounded border border-red-800" id="kpi-s15-new">56</span>
+          </div>
+          <div onclick="switchTab('tab-s15-bugs', 'Triage')" class="cursor-pointer hover:opacity-80 transition flex items-center gap-2">
+            <span class="text-xs text-slate-400">Bugs in 'Triage':</span>
+            <span class="text-lg font-bold text-amber-400 bg-amber-950/60 px-2.5 py-0.5 rounded border border-amber-800" id="kpi-s15-triage">14</span>
+          </div>
+          <div onclick="switchTab('tab-s15-bugs', 'Ready for Testing')" class="cursor-pointer hover:opacity-80 transition flex items-center gap-2">
+            <span class="text-xs text-slate-400">Ready for Testing:</span>
+            <span class="text-lg font-bold text-blue-400 bg-blue-950/60 px-2.5 py-0.5 rounded border border-blue-800" id="kpi-s15-ready">5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="border-b border-slate-800">
+      <nav class="flex space-x-2 overflow-x-auto custom-scrollbar pb-1">
+        <button onclick="switchTab('tab-overview')" id="nav-tab-overview" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white shadow-sm transition">
+          📊 Executive Demo Overview
+        </button>
+        <button onclick="switchTab('tab-s14-stories')" id="nav-tab-s14-stories" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          🚀 Sprint 14 User Stories (68)
+        </button>
+        <button onclick="switchTab('tab-s14-bugs')" id="nav-tab-s14-bugs" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          🐞 Sprint 14 Bugs (184)
+        </button>
+        <button onclick="switchTab('tab-s15-bugs')" id="nav-tab-s15-bugs" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          🔮 Sprint 15 Quality Pipeline (75)
+        </button>
+        <button onclick="switchTab('tab-explorer')" id="nav-tab-explorer" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          🔍 All Work Items Explorer
+        </button>
+      </nav>
+    </div>
+
+    <!-- TAB 1: EXECUTIVE DEMO OVERVIEW -->
+    <div id="tab-overview" class="tab-content space-y-6">
+      
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Sprint 14 Bug Status Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-white">Sprint 14 Bugs Breakdown</h3>
+            <span class="text-xs text-slate-400 font-mono">184 Total</span>
+          </div>
+          <div class="h-60 relative flex items-center justify-center">
+            <canvas id="chart-s14-bugs"></canvas>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-400 border-t border-slate-800 pt-3">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Closed: 27</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Ready Test: 32</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> In Fixing: 38</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span> Triage: 86</div>
+          </div>
+        </div>
+
+        <!-- Sprint 14 User Story Status Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-white">Sprint 14 User Stories</h3>
+            <span class="text-xs text-slate-400 font-mono">68 Total</span>
+          </div>
+          <div class="h-60 relative flex items-center justify-center">
+            <canvas id="chart-s14-stories"></canvas>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-400 border-t border-slate-800 pt-3">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Completed: 5</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> In Testing: 3</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Ready Test: 27</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> In/Ready Dev: 33</div>
+          </div>
+        </div>
+
+        <!-- Sprint 15 Quality Inflow Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-white">Sprint 15 Bug Inflow</h3>
+            <span class="text-xs text-slate-400 font-mono">75 Total</span>
+          </div>
+          <div class="h-60 relative flex items-center justify-center">
+            <canvas id="chart-s15-bugs"></canvas>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-400 border-t border-slate-800 pt-3">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> New Defects: 56</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Under Triage: 14</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Ready Test: 5</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Next Sprint Focus</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Demo Ready Showcase Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span>🚀 Sprint 14 Completed Stories Ready For Demo</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">5 Items</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">These user stories have successfully completed all development and QA verification.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-800/60 uppercase font-semibold text-slate-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">User Story Title</th>
+                <th class="py-3 px-4">State</th>
+                <th class="py-3 px-4">Owner / Assignee</th>
+                <th class="py-3 px-4 text-right">Azure DevOps</th>
+              </tr>
+            </thead>
+            <tbody id="demo-completed-stories-tbody" class="divide-y divide-slate-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: SPRINT 14 USER STORIES -->
+    <div id="tab-s14-stories" class="tab-content hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400">Filter State:</span>
+          <div class="flex gap-1.5">
+            <button onclick="filterTable('s14-stories', 'ALL')" class="filter-s14-stories px-2.5 py-1 text-xs rounded-lg bg-blue-600 text-white font-medium" data-val="ALL">All (68)</button>
+            <button onclick="filterTable('s14-stories', 'Completed')" class="filter-s14-stories px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Completed">Completed (5)</button>
+            <button onclick="filterTable('s14-stories', 'In Testing')" class="filter-s14-stories px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="In Testing">In Testing (3)</button>
+            <button onclick="filterTable('s14-stories', 'Ready for Testing')" class="filter-s14-stories px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Ready for Testing">Ready for Testing (27)</button>
+          </div>
+        </div>
+        <div class="w-64">
+          <input type="text" id="search-s14-stories" oninput="searchSubTable('s14-stories')" placeholder="Search stories..." class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto custom-scrollbar max-h-[600px]">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-800/80 uppercase font-semibold text-slate-400 border-b border-slate-700 sticky top-0 z-10 backdrop-blur">
+              <tr>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Title</th>
+                <th class="py-3 px-4">State</th>
+                <th class="py-3 px-4">Assigned To</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="s14-stories-tbody" class="divide-y divide-slate-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SPRINT 14 BUGS -->
+    <div id="tab-s14-bugs" class="tab-content hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-400">Filter State:</span>
+          <div class="flex gap-1.5 flex-wrap">
+            <button onclick="filterTable('s14-bugs', 'ALL')" class="filter-s14-bugs px-2.5 py-1 text-xs rounded-lg bg-blue-600 text-white font-medium" data-val="ALL">All (184)</button>
+            <button onclick="filterTable('s14-bugs', 'Closed')" class="filter-s14-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Closed">Closed (27)</button>
+            <button onclick="filterTable('s14-bugs', 'Ready for Testing')" class="filter-s14-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Ready for Testing">Ready for Testing (32)</button>
+            <button onclick="filterTable('s14-bugs', 'In Testing')" class="filter-s14-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="In Testing">In Testing (0)</button>
+            <button onclick="filterTable('s14-bugs', 'In Fixing')" class="filter-s14-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="In Fixing">In Fixing (38)</button>
+            <button onclick="filterTable('s14-bugs', 'Triage')" class="filter-s14-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Triage">Triage (86)</button>
+          </div>
+        </div>
+        <div class="w-64">
+          <input type="text" id="search-s14-bugs" oninput="searchSubTable('s14-bugs')" placeholder="Search bugs..." class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto custom-scrollbar max-h-[600px]">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-800/80 uppercase font-semibold text-slate-400 border-b border-slate-700 sticky top-0 z-10 backdrop-blur">
+              <tr>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Bug Title</th>
+                <th class="py-3 px-4">State</th>
+                <th class="py-3 px-4">Assigned To</th>
+                <th class="py-3 px-4">Severity</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="s14-bugs-tbody" class="divide-y divide-slate-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SPRINT 15 QUALITY PIPELINE -->
+    <div id="tab-s15-bugs" class="tab-content hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400">Filter State:</span>
+          <div class="flex gap-1.5">
+            <button onclick="filterTable('s15-bugs', 'ALL')" class="filter-s15-bugs px-2.5 py-1 text-xs rounded-lg bg-blue-600 text-white font-medium" data-val="ALL">All (75)</button>
+            <button onclick="filterTable('s15-bugs', 'New')" class="filter-s15-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="New">New (56)</button>
+            <button onclick="filterTable('s15-bugs', 'Triage')" class="filter-s15-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Triage">Triage (14)</button>
+            <button onclick="filterTable('s15-bugs', 'Ready for Testing')" class="filter-s15-bugs px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium" data-val="Ready for Testing">Ready for Testing (5)</button>
+          </div>
+        </div>
+        <div class="w-64">
+          <input type="text" id="search-s15-bugs" oninput="searchSubTable('s15-bugs')" placeholder="Search Sprint 15 bugs..." class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto custom-scrollbar max-h-[600px]">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-800/80 uppercase font-semibold text-slate-400 border-b border-slate-700 sticky top-0 z-10 backdrop-blur">
+              <tr>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Bug Title</th>
+                <th class="py-3 px-4">State</th>
+                <th class="py-3 px-4">Assigned To</th>
+                <th class="py-3 px-4">Severity</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="s15-bugs-tbody" class="divide-y divide-slate-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ALL WORK ITEMS EXPLORER -->
+    <div id="tab-explorer" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 min-w-[280px]">
+          <input type="text" id="explorer-search" oninput="renderExplorer()" placeholder="Filter by ID, Title, Assignee..." class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-3.5 py-2 outline-none focus:border-blue-500">
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="explorer-sprint-filter" onchange="renderExplorer()" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-lg px-3 py-2 outline-none">
+            <option value="ALL">All Sprints</option>
+            <option value="Sprint 14" selected>Sprint 14</option>
+            <option value="Sprint 15">Sprint 15</option>
+          </select>
+          <select id="explorer-type-filter" onchange="renderExplorer()" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-lg px-3 py-2 outline-none">
+            <option value="ALL">All Types</option>
+            <option value="Bug">Bug</option>
+            <option value="User Story">User Story</option>
+          </select>
+          <select id="explorer-state-filter" onchange="renderExplorer()" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-lg px-3 py-2 outline-none">
+            <option value="ALL">All States</option>
+            <option value="Closed">Closed</option>
+            <option value="Completed">Completed</option>
+            <option value="In Testing">In Testing</option>
+            <option value="Ready for Testing">Ready for Testing</option>
+            <option value="Triage">Triage</option>
+            <option value="In Fixing">In Fixing</option>
+            <option value="New">New</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto custom-scrollbar max-h-[600px]">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-800/80 uppercase font-semibold text-slate-400 border-b border-slate-700 sticky top-0 z-10 backdrop-blur">
+              <tr>
+                <th class="py-3 px-4">Sprint</th>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Type</th>
+                <th class="py-3 px-4">Title</th>
+                <th class="py-3 px-4">State</th>
+                <th class="py-3 px-4">Assigned To</th>
+                <th class="py-3 px-4 text-right">DevOps Link</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody" class="divide-y divide-slate-800">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- PAT Modal -->
+  <div id="pat-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>🔑 Azure DevOps PAT Configuration</span>
+        </h3>
+        <button onclick="closePatModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        To allow real-time background refreshes directly against the Azure DevOps REST API, provide a Personal Access Token (PAT) with <b>Work Items (Read)</b> scope.
+      </p>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-300">Personal Access Token (PAT):</label>
+        <input type="password" id="input-pat" placeholder="Paste Azure DevOps PAT..." class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-3.5 py-2.5 outline-none focus:border-blue-500">
+      </div>
+
+      <div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700 text-[11px] text-slate-400 space-y-1">
+        <p class="font-semibold text-slate-300">How to generate a PAT in 15 seconds:</p>
+        <ol class="list-decimal list-inside space-y-0.5">
+          <li>In Azure DevOps, click <b>User settings</b> (gear/profile icon top right).</li>
+          <li>Select <b>Personal access tokens</b> &rarr; <b>+ New Token</b>.</li>
+          <li>Set Scope: <b>Work Items &rarr; Read</b>.</li>
+          <li>Click <b>Create</b> and paste the token above.</li>
+        </ol>
+      </div>
+
+      <div id="pat-result-msg" class="text-xs hidden"></div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="closePatModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">Cancel</button>
+        <button onclick="savePat()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Save & Test Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/50 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      IndiCentral · Home Hub Team · Sprint 14 Demo Hub · Real-Time Azure DevOps Integration
+    </div>
+  </footer>
+
+  <!-- Dashboard JavaScript Logic -->
+  <script>
+    let rawData = null;
+    let autoRefreshTimer = null;
+    let s14StoriesFilter = 'ALL';
+    let s14BugsFilter = 'ALL';
+    let s15BugsFilter = 'ALL';
+    let chartBugs = null;
+    let chartStories = null;
+    let chartS15 = null;
+
+    // Load initial data
+    async function loadData() {
+      try {
+        // Try fetching from local API endpoint
+        let res = await fetch('/api/data?t=' + Date.now()).catch(() => null);
+        if (!res || !res.ok) {
+          // Fallback to local data.json
+          res = await fetch('data.json?t=' + Date.now());
+        }
+        if (res && res.ok) {
+          rawData = await res.json();
+          renderDashboard(rawData);
+          document.getElementById('sync-status').textContent = 'Synced with Azure DevOps';
+          document.getElementById('sync-time').textContent = new Date(rawData.metadata?.generatedAt || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+        } else {
+          document.getElementById('sync-status').textContent = 'Awaiting connection';
+        }
+      } catch (err) {
+        console.error('Data load error:', err);
+        document.getElementById('sync-status').textContent = 'Load error';
+      }
+    }
+
+    // Refresh trigger
+    async function refreshData() {
+      const btn = document.getElementById('btn-refresh');
+      const icon = document.getElementById('refresh-icon');
+      btn.disabled = true;
+      icon.classList.add('animate-spin');
+
+      try {
+        const postRes = await fetch('/api/refresh', { method: 'POST' }).catch(() => null);
+        if (postRes && postRes.ok) {
+          const result = await postRes.json();
+          if (result.success && result.data) {
+            rawData = result.data;
+          }
+        }
+        // Always reload data view
+        await loadData();
+      } catch (e) {
+        console.error('Refresh failed:', e);
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    // Auto-refresh timer
+    function toggleAutoRefresh(seconds) {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      const s = parseInt(seconds, 10);
+      if (s > 0) {
+        autoRefreshTimer = setInterval(() => {
+          refreshData();
+        }, s * 1000);
+      }
+    }
+
+    // Render all components
+    function renderDashboard(data) {
+      if (!data || !data.kpi) return;
+
+      const k = data.kpi;
+      // S14 Bugs
+      document.getElementById('kpi-bugs-closed').textContent = k.sprint14.bugs.closed;
+      document.getElementById('kpi-bugs-ready-test').textContent = k.sprint14.bugs.readyForTesting;
+      document.getElementById('kpi-bugs-in-test').textContent = k.sprint14.bugs.inTesting;
+      document.getElementById('kpi-bugs-triage-fixing').textContent = (k.sprint14.bugs.inTriage + k.sprint14.bugs.inFixing);
+
+      // S14 Stories
+      document.getElementById('kpi-stories-completed').textContent = k.sprint14.userStories.completed;
+      document.getElementById('kpi-stories-ready-test').textContent = k.sprint14.userStories.readyForTesting;
+      document.getElementById('kpi-stories-in-test').textContent = k.sprint14.userStories.inTesting;
+
+      // S15 Pipeline
+      document.getElementById('kpi-s15-new').textContent = k.sprint15.bugs.new;
+      document.getElementById('kpi-s15-triage').textContent = k.sprint15.bugs.inTriage;
+      document.getElementById('kpi-s15-ready').textContent = k.sprint15.bugs.readyForTesting;
+
+      // Render Tables
+      renderCompletedStoriesTable(data.items.s14_stories_completed);
+      renderS14StoriesTable();
+      renderS14BugsTable();
+      renderS15BugsTable();
+      renderExplorer();
+
+      // Render Charts
+      renderCharts(data);
+    }
+
+    // Render Demo Completed Stories
+    function renderCompletedStoriesTable(items) {
+      const tbody = document.getElementById('demo-completed-stories-tbody');
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-500">No completed stories</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(it => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-mono font-bold text-blue-400">#${it.id}</td>
+          <td class="py-3 px-4 font-medium text-slate-100">${escapeHtml(it.title)}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Completed</span></td>
+          <td class="py-3 px-4 text-slate-300 font-semibold">${escapeHtml(it.assignedTo)}</td>
+          <td class="py-3 px-4 text-right">
+            <a href="https://indilogic.visualstudio.com/IndiCentral/_workitems/edit/${it.id}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-semibold border border-slate-700 transition">
+              View &rarr;
+            </a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Render S14 Stories Tab
+    function renderS14StoriesTable() {
+      if (!rawData) return;
+      const allStories = [
+        ...rawData.items.s14_stories_completed,
+        ...rawData.items.s14_stories_in_testing,
+        ...rawData.items.s14_stories_ready_testing
+      ];
+
+      const query = (document.getElementById('search-s14-stories')?.value || '').toLowerCase();
+      const filtered = allStories.filter(it => {
+        const matchState = s14StoriesFilter === 'ALL' || it.state === s14StoriesFilter;
+        const matchQuery = !query || it.title.toLowerCase().includes(query) || String(it.id).includes(query) || it.assignedTo.toLowerCase().includes(query);
+        return matchState && matchQuery;
+      });
+
+      const tbody = document.getElementById('s14-stories-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">No matching user stories found</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(it => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-mono font-bold text-blue-400">#${it.id}</td>
+          <td class="py-3 px-4 font-medium text-slate-100 max-w-md truncate" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</td>
+          <td class="py-3 px-4">${getStateBadge(it.state)}</td>
+          <td class="py-3 px-4 text-slate-300 font-medium">${escapeHtml(it.assignedTo)}</td>
+          <td class="py-3 px-4 text-right">
+            <a href="https://indilogic.visualstudio.com/IndiCentral/_workitems/edit/${it.id}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-semibold border border-slate-700 transition">Open</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Render S14 Bugs Tab
+    function renderS14BugsTable() {
+      if (!rawData) return;
+      const allBugs = [
+        ...rawData.items.s14_bugs_closed,
+        ...rawData.items.s14_bugs_ready_testing,
+        ...rawData.items.s14_bugs_in_testing,
+        ...rawData.items.s14_bugs_in_fixing,
+        ...rawData.items.s14_bugs_triage
+      ];
+
+      const query = (document.getElementById('search-s14-bugs')?.value || '').toLowerCase();
+      const filtered = allBugs.filter(it => {
+        const matchState = s14BugsFilter === 'ALL' || it.state === s14BugsFilter;
+        const matchQuery = !query || it.title.toLowerCase().includes(query) || String(it.id).includes(query) || it.assignedTo.toLowerCase().includes(query);
+        return matchState && matchQuery;
+      });
+
+      const tbody = document.getElementById('s14-bugs-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No matching bugs found</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(it => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-mono font-bold text-blue-400">#${it.id}</td>
+          <td class="py-3 px-4 font-medium text-slate-100 max-w-md truncate" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</td>
+          <td class="py-3 px-4">${getStateBadge(it.state)}</td>
+          <td class="py-3 px-4 text-slate-300 font-medium">${escapeHtml(it.assignedTo)}</td>
+          <td class="py-3 px-4 font-mono text-slate-400">${it.severity || '-'}</td>
+          <td class="py-3 px-4 text-right">
+            <a href="https://indilogic.visualstudio.com/IndiCentral/_workitems/edit/${it.id}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-semibold border border-slate-700 transition">Open</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Render S15 Bugs Tab
+    function renderS15BugsTable() {
+      if (!rawData) return;
+      const allBugs = [
+        ...rawData.items.s15_bugs_new,
+        ...rawData.items.s15_bugs_triage
+      ];
+
+      const query = (document.getElementById('search-s15-bugs')?.value || '').toLowerCase();
+      const filtered = allBugs.filter(it => {
+        const matchState = s15BugsFilter === 'ALL' || it.state === s15BugsFilter;
+        const matchQuery = !query || it.title.toLowerCase().includes(query) || String(it.id).includes(query) || it.assignedTo.toLowerCase().includes(query);
+        return matchState && matchQuery;
+      });
+
+      const tbody = document.getElementById('s15-bugs-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No matching Sprint 15 bugs found</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(it => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-mono font-bold text-red-400">#${it.id}</td>
+          <td class="py-3 px-4 font-medium text-slate-100 max-w-md truncate" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</td>
+          <td class="py-3 px-4">${getStateBadge(it.state)}</td>
+          <td class="py-3 px-4 text-slate-300 font-medium">${escapeHtml(it.assignedTo)}</td>
+          <td class="py-3 px-4 font-mono text-slate-400">${it.severity || '-'}</td>
+          <td class="py-3 px-4 text-right">
+            <a href="https://indilogic.visualstudio.com/IndiCentral/_workitems/edit/${it.id}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-semibold border border-slate-700 transition">Open</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Render Explorer Tab
+    function renderExplorer() {
+      if (!rawData) return;
+      const sprintFilter = document.getElementById('explorer-sprint-filter')?.value || 'ALL';
+      const typeFilter = document.getElementById('explorer-type-filter')?.value || 'ALL';
+      const stateFilter = document.getElementById('explorer-state-filter')?.value || 'ALL';
+      const query = (document.getElementById('explorer-search')?.value || '').toLowerCase();
+
+      const items = [];
+      // Combine all
+      for (const [k, arr] of Object.entries(rawData.items)) {
+        const isS14 = k.startsWith('s14');
+        const isStory = k.includes('stories');
+        for (const it of arr) {
+          items.push({
+            ...it,
+            sprint: isS14 ? 'Sprint 14' : 'Sprint 15',
+            type: isStory ? 'User Story' : 'Bug'
+          });
+        }
+      }
+
+      const filtered = items.filter(it => {
+        const mSprint = sprintFilter === 'ALL' || it.sprint === sprintFilter;
+        const mType = typeFilter === 'ALL' || it.type === typeFilter;
+        const mState = stateFilter === 'ALL' || it.state === stateFilter;
+        const mQuery = !query || it.title.toLowerCase().includes(query) || String(it.id).includes(query) || it.assignedTo.toLowerCase().includes(query);
+        return mSprint && mType && mState && mQuery;
+      });
+
+      const tbody = document.getElementById('explorer-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No matching items</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.slice(0, 200).map(it => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 text-[11px] font-semibold text-slate-400">${it.sprint}</td>
+          <td class="py-3 px-4 font-mono font-bold text-blue-400">#${it.id}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${it.type === 'Bug' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-purple-500/10 text-purple-400 border border-purple-500/20'}">${it.type}</span></td>
+          <td class="py-3 px-4 font-medium text-slate-100 max-w-sm truncate" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</td>
+          <td class="py-3 px-4">${getStateBadge(it.state)}</td>
+          <td class="py-3 px-4 text-slate-300 font-medium">${escapeHtml(it.assignedTo)}</td>
+          <td class="py-3 px-4 text-right">
+            <a href="https://indilogic.visualstudio.com/IndiCentral/_workitems/edit/${it.id}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-semibold border border-slate-700 transition">DevOps &rarr;</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // State Badge Generator
+    function getStateBadge(state) {
+      const s = state || 'Unknown';
+      if (s === 'Closed' || s === 'Completed') {
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">${s}</span>`;
+      } else if (s === 'Ready for Testing') {
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">${s}</span>`;
+      } else if (s === 'In Testing') {
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">${s}</span>`;
+      } else if (s === 'In Fixing') {
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">${s}</span>`;
+      } else if (s === 'Triage') {
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">${s}</span>`;
+      } else if (s === 'New') {
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30">${s}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-700 text-slate-300">${s}</span>`;
+    }
+
+    // Chart Render
+    function renderCharts(data) {
+      const k = data.kpi;
+      
+      // Chart S14 Bugs
+      const ctxBugs = document.getElementById('chart-s14-bugs')?.getContext('2d');
+      if (ctxBugs) {
+        if (chartBugs) chartBugs.destroy();
+        chartBugs = new Chart(ctxBugs, {
+          type: 'doughnut',
+          data: {
+            labels: ['Closed', 'Ready for Testing', 'In Fixing', 'Triage'],
+            datasets: [{
+              data: [
+                k.sprint14.bugs.closed,
+                k.sprint14.bugs.readyForTesting,
+                k.sprint14.bugs.inFixing,
+                k.sprint14.bugs.inTriage
+              ],
+              backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#eab308'],
+              borderColor: '#0f172a',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // Chart S14 Stories
+      const ctxStories = document.getElementById('chart-s14-stories')?.getContext('2d');
+      if (ctxStories) {
+        if (chartStories) chartStories.destroy();
+        chartStories = new Chart(ctxStories, {
+          type: 'bar',
+          data: {
+            labels: ['Completed', 'In Testing', 'Ready Test', 'Ready Dev', 'In Dev'],
+            datasets: [{
+              data: [
+                k.sprint14.userStories.completed,
+                k.sprint14.userStories.inTesting,
+                k.sprint14.userStories.readyForTesting,
+                k.sprint14.userStories.readyForDevelopment,
+                k.sprint14.userStories.inDevelopment
+              ],
+              backgroundColor: ['#a855f7', '#06b6d4', '#6366f1', '#64748b', '#f97316'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+              y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // Chart S15 Bugs
+      const ctxS15 = document.getElementById('chart-s15-bugs')?.getContext('2d');
+      if (ctxS15) {
+        if (chartS15) chartS15.destroy();
+        chartS15 = new Chart(ctxS15, {
+          type: 'doughnut',
+          data: {
+            labels: ['New Bugs', 'In Triage', 'Ready for Testing'],
+            datasets: [{
+              data: [
+                k.sprint15.bugs.new,
+                k.sprint15.bugs.inTriage,
+                k.sprint15.bugs.readyForTesting
+              ],
+              backgroundColor: ['#f43f5e', '#f59e0b', '#3b82f6'],
+              borderColor: '#0f172a',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // Tabs Switcher
+    function switchTab(tabId, subFilter = null) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('text-slate-400');
+      });
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-blue-600', 'text-white');
+        activeBtn.classList.remove('text-slate-400');
+      }
+
+      if (subFilter) {
+        if (tabId === 'tab-s14-stories') filterTable('s14-stories', subFilter);
+        if (tabId === 'tab-s14-bugs') filterTable('s14-bugs', subFilter);
+        if (tabId === 'tab-s15-bugs') filterTable('s15-bugs', subFilter);
+      }
+    }
+
+    // Sub-table filtering
+    function filterTable(tableType, val) {
+      if (tableType === 's14-stories') {
+        s14StoriesFilter = val;
+        document.querySelectorAll('.filter-s14-stories').forEach(b => {
+          if (b.dataset.val === val) {
+            b.classList.add('bg-blue-600', 'text-white');
+            b.classList.remove('bg-slate-800', 'text-slate-300');
+          } else {
+            b.classList.remove('bg-blue-600', 'text-white');
+            b.classList.add('bg-slate-800', 'text-slate-300');
+          }
+        });
+        renderS14StoriesTable();
+      } else if (tableType === 's14-bugs') {
+        s14BugsFilter = val;
+        document.querySelectorAll('.filter-s14-bugs').forEach(b => {
+          if (b.dataset.val === val) {
+            b.classList.add('bg-blue-600', 'text-white');
+            b.classList.remove('bg-slate-800', 'text-slate-300');
+          } else {
+            b.classList.remove('bg-blue-600', 'text-white');
+            b.classList.add('bg-slate-800', 'text-slate-300');
+          }
+        });
+        renderS14BugsTable();
+      } else if (tableType === 's15-bugs') {
+        s15BugsFilter = val;
+        document.querySelectorAll('.filter-s15-bugs').forEach(b => {
+          if (b.dataset.val === val) {
+            b.classList.add('bg-blue-600', 'text-white');
+            b.classList.remove('bg-slate-800', 'text-slate-300');
+          } else {
+            b.classList.remove('bg-blue-600', 'text-white');
+            b.classList.add('bg-slate-800', 'text-slate-300');
+          }
+        });
+        renderS15BugsTable();
+      }
+    }
+
+    function searchSubTable(tableType) {
+      if (tableType === 's14-stories') renderS14StoriesTable();
+      if (tableType === 's14-bugs') renderS14BugsTable();
+      if (tableType === 's15-bugs') renderS15BugsTable();
+    }
+
+    // PAT Modal
+    function openPatModal() {
+      document.getElementById('pat-modal').classList.remove('hidden');
+    }
+    function closePatModal() {
+      document.getElementById('pat-modal').classList.add('hidden');
+    }
+
+    async function savePat() {
+      const pat = document.getElementById('input-pat').value.trim();
+      const msg = document.getElementById('pat-result-msg');
+      if (!pat) return;
+
+      msg.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+      msg.textContent = 'Validating and syncing with Azure DevOps...';
+
+      try {
+        const res = await fetch('/api/save_token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pat: pat })
+        });
+        const json = await res.json();
+        if (json.success) {
+          msg.classList.add('text-emerald-400');
+          msg.textContent = 'Token saved and synced successfully!';
+          setTimeout(() => {
+            closePatModal();
+            loadData();
+          }, 1000);
+        } else {
+          msg.classList.add('text-rose-400');
+          msg.textContent = json.error || 'Connection failed.';
+        }
+      } catch (err) {
+        msg.classList.add('text-rose-400');
+        msg.textContent = 'Could not contact local server: ' + err.message;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Startup
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      toggleAutoRefresh(60); // default 1 min
+    });
+  </script>
+</body>
+</html>
+

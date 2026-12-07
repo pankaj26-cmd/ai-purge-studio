@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.playwright-mcp/
+.pytest_cache/
+dist/
+key.pem
+cert.pem
+*.tmp
+*.log

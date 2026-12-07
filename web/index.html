@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AI Purge & Anti-SynthID Studio | Strip AI Watermarks & Metadata</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c0f17">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+</head>
+
+<body data-ui="glass">
+  <!-- Startup 8-UI Theme Launcher (Shown on Every App Open) -->
+  <div class="ui-launcher-screen" id="uiLauncherScreen">
+    <div class="launcher-inner">
+      <div class="launcher-header">
+        <div class="launcher-brand">
+          <img src="icons/icon-192.png" alt="Logo" class="launcher-logo">
+          <div>
+            <h2>Choose Your Interface</h2>
+            <p>Select any of the 8 studio UIs to launch AI Purge &amp; Anti-SynthID</p>
+          </div>
+        </div>
+        <span class="launcher-version-badge" id="launcherVersionBadge">v2.0.0 • Offline Studio</span>
+        <div class="launcher-share-banner hidden" id="launcherShareBanner">
+          📎 <span id="launcherShareText">Shared file ready — pick a UI to open</span>
+        </div>
+      </div>
+
+      <div class="ui-cards-grid" id="uiCardsGrid">
+        <button type="button" class="ui-choice-card" data-choose-ui="nothing">
+          <div class="ui-swatch swatch-nothing">
+            <span class="sw-dot sw-red"></span>
+            <span class="sw-bar"></span>
+            <span class="sw-pill sw-red-pill">PURGE</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>1. Nothing Glyph</strong><span class="ui-tag">OLED</span></div>
+            <p>Pure black monochrome, red pulse risk, dot-matrix accents</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="glass">
+          <div class="ui-swatch swatch-glass">
+            <span class="sw-glass-box"></span>
+            <span class="sw-pill sw-indigo-pill">Studio</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>2. Studio Pro Glass</strong><span class="ui-tag">Creator</span></div>
+            <p>Media-first frosted glass canvas with floating editor pills</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="wizard">
+          <div class="ui-swatch swatch-wizard">
+            <span class="sw-steps"><span>1</span><span>2</span><span>3</span></span>
+            <span class="sw-pill sw-sky-pill">Next →</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>3. 3-Step Wizard</strong><span class="ui-tag">Easiest</span></div>
+            <p>Zero-clutter guided flow: Pick → Protect → Verified Save</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="forensic">
+          <div class="ui-swatch swatch-forensic">
+            <span class="sw-mono">├─ uuid [C2PA]</span>
+            <span class="sw-pill sw-green-pill">AUDIT</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>4. Cyber Forensic</strong><span class="ui-tag">Pro Lab</span></div>
+            <p>Live container atom tree &amp; deep byte telemetry readout</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="material">
+          <div class="ui-swatch swatch-material">
+            <span class="sw-m3-card"></span>
+            <span class="sw-pill sw-lav-pill">✨ Clean</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>5. Material You 15</strong><span class="ui-tag">Android 15</span></div>
+            <p>Tonal lavender &amp; mint surfaces with expressive pill controls</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="bento">
+          <div class="ui-swatch swatch-bento">
+            <span class="sw-bento-grid"><span></span><span></span><span></span></span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>6. Swiss Bento Light</strong><span class="ui-tag">Daylight</span></div>
+            <p>Crisp paper-white modular bento cards &amp; clean contrast</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="synth">
+          <div class="ui-swatch swatch-synth">
+            <span class="sw-led">[||||||..]</span>
+            <span class="sw-pill sw-orange-pill">REC</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>7. Tactile Hardware</strong><span class="ui-tag">Synth-01</span></div>
+            <p>Anodized slate faceplate, safety-orange keys &amp; LED meters</p>
+          </div>
+        </button>
+
+        <button type="button" class="ui-choice-card" data-choose-ui="reels">
+          <div class="ui-swatch swatch-reels">
+            <span class="sw-rail"><i></i><i></i><i></i></span>
+            <span class="sw-pill sw-pink-pill">Export</span>
+          </div>
+          <div class="ui-choice-meta">
+            <div class="ui-choice-top"><strong>8. Fullscreen Reels</strong><span class="ui-tag">CapCut</span></div>
+            <p>Tall media-first preview with floating side-rail quick tools</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container" id="appContainer">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9.5 9h5" />
+            <path d="M12 9v6" />
+          </svg>
+        </div>
+        <div>
+          <h1>AI Purge & Anti-SynthID Studio</h1>
+          <p class="subtitle">Scrub C2PA Manifests, IPTC AI Tags & Disrupt Latent SynthID Watermarks</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-switch-ui" id="switchUiBtn" type="button" title="Switch UI Style">
+          <span>🎨</span>
+          <span id="activeUiLabel">Switch UI</span>
+        </button>
+        <button class="btn btn-about" id="openAboutModalBtn" type="button" title="App Version & Share APK">
+          <span>ℹ️</span>
+          <span id="aboutNavLabel">About v2.0.0</span>
+        </button>
+        <button class="btn btn-phone" id="openPhoneModalBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          <span>Get Android App</span>
+        </button>
+        <span class="pill-badge pill-safe">Meta / IG Bypassed</span>
+        <span class="pill-badge pill-safe">TikTok Safe</span>
+        <span class="pill-badge pill-safe">100% Offline</span>
+      </div>
+    </header>
+
+    <!-- Wizard 3-Step Stepper (Active in Wizard UI) -->
+    <nav class="wizard-stepper" id="wizardStepper">
+      <button type="button" class="wiz-step active" data-wiz-step="1">1. Pick Media</button>
+      <button type="button" class="wiz-step" data-wiz-step="2">2. Protect &amp; Preview</button>
+      <button type="button" class="wiz-step" data-wiz-step="3">3. Verified Save</button>
+    </nav>
+
+    <!-- Mobile Native Install Prompt Banner -->
+    <div class="mobile-install-banner hidden" id="mobileInstallBanner">
+      <div class="banner-info">
+        <img src="icons/icon-192.png" alt="App Icon" class="banner-icon">
+        <div>
+          <strong>Install Android App</strong>
+          <p>Clean photos directly on phone with 0 data needed</p>
+        </div>
+      </div>
+      <button class="btn btn-install" id="installPwaBtn" type="button">Install</button>
+    </div>
+
+    <!-- Main Grid -->
+    <main class="main-layout">
+      <!-- Left Column: Upload & Controls -->
+      <section class="panel control-panel">
+        <!-- Dropzone / Mobile Photo & Video Picker -->
+        <label for="fileInput" class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.mp4,.mov,.m4v,.webm,.mkv"
+            multiple class="visually-hidden">
+          <div class="dropzone-content">
+            <div class="upload-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3>Tap here to choose photo(s) or video(s)</h3>
+            <p>From ChatGPT, Sora, Gemini, Veo, Midjourney, Runway, Kling, etc.</p>
+            <span class="btn btn-primary" id="browseBtn" role="button" tabindex="0">Select Photo / Video</span>
+            <span class="file-hint">Photos (PNG, JPG, WEBP) &amp; Videos (MP4, MOV, WEBM) • Batch supported</span>
+          </div>
+        </label>
+
+        <!-- Instant Upload Detection Banner (Visible Right Under Dropzone on Mobile & Desktop) -->
+        <div class="upload-scan-banner hidden" id="uploadScanBanner">
+          <div class="usb-top">
+            <span class="usb-badge" id="uploadScanBadge">SCANNING</span>
+            <span class="usb-file" id="uploadScanFile">—</span>
+          </div>
+          <div class="usb-title" id="uploadScanTitle">Scanning file for AI watermarks...</div>
+          <div class="usb-detail" id="uploadScanDetail">Checking C2PA, IPTC, EXIF, and container metadata...</div>
+        </div>
+
+        <!-- One-Tap Social Platform Presets -->
+        <div class="section-block">
+          <label class="section-title">Social Platform Presets</label>
+          <div class="preset-bar" id="presetBar">
+            <button type="button" class="preset-pill" data-preset="instagram">📸 Instagram / Reels</button>
+            <button type="button" class="preset-pill" data-preset="tiktok">🎵 TikTok</button>
+            <button type="button" class="preset-pill" data-preset="youtube">▶️ YouTube Shorts</button>
+            <button type="button" class="preset-pill" data-preset="linkedin">💼 X / LinkedIn</button>
+          </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="section-block">
+          <label class="section-title">Cleaning Mode</label>
+          <div class="mode-cards">
+            <!-- Stealth Mode (Default) -->
+            <label class="mode-card active" data-mode="stealth">
+              <input type="radio" name="cleanMode" value="stealth" checked>
+              <div class="mode-header">
+                <span class="mode-name">🛡️ Stealth Anti-SynthID</span>
+                <span class="mode-tag tag-rec">Recommended</span>
+              </div>
+              <p class="mode-desc">Neutralizes Google SynthID & steganographic latent patterns via sub-perceptual
+                micro-jitter. Purges 100% of C2PA manifests and AI metadata.</p>
+            </label>
+
+            <!-- Lossless Mode -->
+            <label class="mode-card" data-mode="lossless">
+              <input type="radio" name="cleanMode" value="lossless">
+              <div class="mode-header">
+                <span class="mode-name">⚡ Pure Metadata Purge</span>
+                <span class="mode-tag">100% Lossless</span>
+              </div>
+              <p class="mode-desc">Strips all C2PA Content Credentials, IPTC AI tags, and EXIF headers without altering
+                a single pixel value.</p>
+            </label>
+
+            <!-- Deep Stealth Mode -->
+            <label class="mode-card" data-mode="deep_stealth">
+              <input type="radio" name="cleanMode" value="deep_stealth">
+              <div class="mode-header">
+                <span class="mode-name">🌪️ Deep Stealth Shield</span>
+                <span class="mode-tag tag-deep">Max Defeat</span>
+              </div>
+              <p class="mode-desc">Aggressive frequency phase shift & boundary grid realignment for stubborn watermarks
+                while maintaining high visual clarity.</p>
+            </label>
+          </div>
+        </div>
+
+        <!-- Advanced & Interface Settings Toggle -->
+        <details class="section-block advanced-settings">
+          <summary class="section-title toggle-summary">
+            <span>⚙️ Interface, Watermark &amp; Output Settings</span>
+            <span class="arrow">▼</span>
+          </summary>
+          <div class="settings-grid">
+            <!-- App Interface / UI Theme Setting -->
+            <div class="setting-item">
+              <label for="uiThemeSettingSelect">App Interface (Change Anytime)</label>
+              <div class="setting-subgrid">
+                <select id="uiThemeSettingSelect" class="form-select">
+                  <option value="nothing">1. Nothing Glyph (OLED Black)</option>
+                  <option value="glass">2. Studio Pro Glass</option>
+                  <option value="wizard">3. 1-Tap 3-Step Wizard</option>
+                  <option value="forensic">4. Cyber Forensic Lab</option>
+                  <option value="material">5. Material You 15</option>
+                  <option value="bento">6. Swiss Bento Light</option>
+                  <option value="synth">7. Tactile Hardware Synth</option>
+                  <option value="reels">8. Fullscreen Reels Studio</option>
+                </select>
+                <button type="button" class="btn btn-secondary" id="openUiPickerFromSettingsBtn">Visual Picker</button>
+              </div>
+              <label class="checkbox-container" style="margin-top: 8px;">
+                <input type="checkbox" id="askUiOnStartupCheckbox" checked>
+                <span class="checkmark"></span>
+                <span>Ask UI style on every app open</span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label for="formatSelect">Output Format</label>
+              <select id="formatSelect" class="form-select">
+                <option value="AUTO">Auto (Keep Original Format)</option>
+                <optgroup label="Photo Formats">
+                  <option value="JPEG">JPEG (Clean DCT)</option>
+                  <option value="PNG">PNG (Lossless Container)</option>
+                  <option value="WEBP">WEBP (Web Optimized)</option>
+                </optgroup>
+                <optgroup label="Video Formats">
+                  <option value="MP4">MP4 (H.264 / Clean Atoms)</option>
+                  <option value="MOV">MOV (QuickTime Clean)</option>
+                  <option value="WEBM">WEBM (VP9 / VP8)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label for="qualitySlider">Output Quality: <span id="qualityVal">96</span>%</label>
+              <input type="range" id="qualitySlider" min="80" max="100" value="96" class="form-range">
+            </div>
+
+            <!-- Smart Watermark Removal -->
+            <div class="setting-item">
+              <label for="watermarkModeSelect">Visible Watermark Removal</label>
+              <select id="watermarkModeSelect" class="form-select">
+                <option value="none">Off (Keep Full Frame)</option>
+                <option value="corner_patch">Patch Corner Logo (No Crop!)</option>
+                <option value="bottom_bar">Trim Bottom Watermark Bar</option>
+              </select>
+            </div>
+
+            <div class="setting-item hidden" id="cropMarginRow">
+              <label for="cropMarginSlider">Bottom Trim Margin: <span id="cropMarginVal">48</span>px</label>
+              <input type="range" id="cropMarginSlider" min="16" max="160" step="4" value="48" class="form-range">
+            </div>
+
+            <div class="setting-subgrid hidden" id="cornerPatchRow">
+              <div class="setting-item">
+                <label for="watermarkCornerSelect">Logo Corner</label>
+                <select id="watermarkCornerSelect" class="form-select">
+                  <option value="bottom_right">Bottom Right</option>
+                  <option value="bottom_left">Bottom Left</option>
+                  <option value="top_right">Top Right</option>
+                  <option value="top_left">Top Left</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <label for="patchSizeSelect">Patch Size</label>
+                <select id="patchSizeSelect" class="form-select">
+                  <option value="120x44">Small (120×44px)</option>
+                  <option value="180x64" selected>Medium (180×64px)</option>
+                  <option value="260x88">Large (260×88px)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Authentic Phone Camera EXIF Profile -->
+            <div class="setting-item">
+              <label for="cameraProfileSelect">Camera Profile (Optional EXIF)</label>
+              <select id="cameraProfileSelect" class="form-select">
+                <option value="none">None (0 Metadata — Pure Scrub)</option>
+                <optgroup label="Apple iPhone">
+                  <option value="iphone_16_pro_max">Apple iPhone 16 Pro Max</option>
+                  <option value="iphone_16_pro">Apple iPhone 16 Pro</option>
+                  <option value="iphone_15_pro_max">Apple iPhone 15 Pro Max</option>
+                  <option value="iphone_15_pro">Apple iPhone 15 Pro</option>
+                  <option value="iphone_14_pro">Apple iPhone 14 Pro</option>
+                  <option value="iphone_13_pro">Apple iPhone 13 Pro</option>
+                </optgroup>
+                <optgroup label="Samsung Galaxy">
+                  <option value="galaxy_s25_ultra">Samsung Galaxy S25 Ultra</option>
+                  <option value="galaxy_s24_ultra">Samsung Galaxy S24 Ultra</option>
+                  <option value="galaxy_s24">Samsung Galaxy S24</option>
+                  <option value="galaxy_s23_ultra">Samsung Galaxy S23 Ultra</option>
+                </optgroup>
+                <optgroup label="Google Pixel">
+                  <option value="pixel_9_pro_xl">Google Pixel 9 Pro XL</option>
+                  <option value="pixel_9_pro">Google Pixel 9 Pro</option>
+                  <option value="pixel_8_pro">Google Pixel 8 Pro</option>
+                  <option value="pixel_7_pro">Google Pixel 7 Pro</option>
+                </optgroup>
+                <optgroup label="Xiaomi & Redmi (Leica)">
+                  <option value="xiaomi_15_ultra">Xiaomi 15 Ultra (Leica)</option>
+                  <option value="xiaomi_14_ultra">Xiaomi 14 Ultra (Leica)</option>
+                  <option value="xiaomi_14_pro">Xiaomi 14 Pro (Leica)</option>
+                  <option value="redmi_note_14_pro_plus">Redmi Note 14 Pro+ 5G</option>
+                </optgroup>
+                <optgroup label="vivo & iQOO (ZEISS)">
+                  <option value="vivo_x200_pro">vivo X200 Pro (ZEISS)</option>
+                  <option value="vivo_x100_ultra">vivo X100 Ultra (ZEISS)</option>
+                  <option value="vivo_x100_pro">vivo X100 Pro (ZEISS)</option>
+                  <option value="iqoo_13">iQOO 13</option>
+                </optgroup>
+                <optgroup label="OPPO, OnePlus & realme (Hasselblad)">
+                  <option value="oppo_find_x8_pro">OPPO Find X8 Pro (Hasselblad)</option>
+                  <option value="oppo_find_x7_ultra">OPPO Find X7 Ultra (Hasselblad)</option>
+                  <option value="oneplus_13">OnePlus 13 (Hasselblad)</option>
+                  <option value="oneplus_12">OnePlus 12 (Hasselblad)</option>
+                  <option value="realme_gt5_pro">realme GT5 Pro</option>
+                </optgroup>
+                <optgroup label="HUAWEI, HONOR & Sony">
+                  <option value="huawei_pura_70_ultra">HUAWEI Pura 70 Ultra</option>
+                  <option value="honor_magic7_pro">HONOR Magic7 Pro</option>
+                  <option value="honor_magic6_pro">HONOR Magic6 Pro</option>
+                  <option value="sony_xperia_1_vi">Sony Xperia 1 VI</option>
+                </optgroup>
+                <optgroup label="nubia, Motorola, ASUS & Nothing">
+                  <option value="nubia_z70_ultra">nubia Z70 Ultra (35mm)</option>
+                  <option value="motorola_edge_50_ultra">Motorola Edge 50 Ultra</option>
+                  <option value="asus_zenfone_11_ultra">ASUS Zenfone 11 Ultra</option>
+                  <option value="nothing_3a">Nothing Phone (3a)</option>
+                  <option value="nothing_2a_plus">Nothing Phone (2a) Plus</option>
+                </optgroup>
+              </select>
+              <p class="field-hint">Replaces AI headers with realistic smartphone camera metadata (zero AI tags).</p>
+            </div>
+
+            <div class="setting-item" style="margin-top: 10px;">
+              <button type="button" class="btn btn-secondary" id="settingsAboutBtn" style="width:100%; justify-content:center; padding:9px 12px;">
+                ℹ️ About &amp; Share App APK (<span id="settingsVersionText">v2.0.0</span>)
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Clean Action Button & Video Progress -->
+        <div class="action-footer">
+          <div class="video-progress-wrap hidden" id="videoProgressWrap">
+            <div class="video-progress-header">
+              <span id="videoProgressLabel">Cleaning video frames...</span>
+              <span id="videoProgressPct">0%</span>
+            </div>
+            <div class="video-progress-track">
+              <div class="video-progress-bar" id="videoProgressBar"></div>
+            </div>
+          </div>
+          <button class="btn btn-action" id="cleanBtn" disabled>
+            <span class="btn-text">Purge Watermarks & Clean Media</span>
+            <span class="spinner" hidden></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: AI Trace Diagnostics & Preview -->
+      <section class="panel preview-panel">
+        <!-- Diagnostic Bar -->
+        <div class="diagnostic-card" id="diagCard">
+          <div class="diag-header">
+            <div class="diag-title-area">
+              <span class="status-indicator status-idle" id="statusDot"></span>
+              <h2 id="diagHeading">Awaiting Photo or Video</h2>
+            </div>
+            <span class="risk-badge badge-idle" id="riskBadge">Ready</span>
+          </div>
+
+          <p class="diag-explanation" id="diagExplanation">
+            Upload a photo or video to scan for C2PA Content Credentials manifests, IPTC Generative AI tags, and Google
+            SynthID signatures.
+          </p>
+
+          <!-- Marker Tags -->
+          <div class="markers-list" id="markersList"></div>
+
+          <!-- Cyber Forensic Atom Tree (Active in Forensic UI) -->
+          <div class="forensic-tree-card" id="forensicTreeCard">
+            <div class="forensic-tree-head">
+              <span>CONTAINER ATOM &amp; BYTE TELEMETRY</span>
+              <span id="forensicTreeStatus">IDLE</span>
+            </div>
+            <pre class="forensic-tree-body" id="forensicTreeBody">├─ awaiting_media [DROP PHOTO OR VIDEO]</pre>
+          </div>
+
+          <!-- Tactile Hardware LED Meter (Active in Synth UI) -->
+          <div class="synth-meter-bar" id="synthMeterBar">
+            <span>SIGNAL JITTER</span>
+            <span id="synthLedVal">[||||||||||] 96%</span>
+          </div>
+
+          <!-- Social Media Detection Matrix -->
+          <div class="platform-matrix">
+            <div class="platform-col">
+              <span class="platform-name">Instagram & FB</span>
+              <span class="platform-status status-pending" id="igStatus">Pending</span>
+            </div>
+            <div class="platform-col">
+              <span class="platform-name">TikTok</span>
+              <span class="platform-status status-pending" id="ttStatus">Pending</span>
+            </div>
+            <div class="platform-col">
+              <span class="platform-name">X (Twitter)</span>
+              <span class="platform-status status-pending" id="xStatus">Pending</span>
+            </div>
+            <div class="platform-col">
+              <span class="platform-name">LinkedIn</span>
+              <span class="platform-status status-pending" id="liStatus">Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview Area -->
+        <div class="preview-container" id="previewContainer">
+          <div class="preview-tabs">
+            <button class="tab-btn active" data-tab="split">Split Comparison</button>
+            <button class="tab-btn" data-tab="cleaned">Cleaned Result</button>
+            <button class="tab-btn" data-tab="original">Original</button>
+          </div>
+
+          <div class="view-viewport" id="viewport">
+            <div class="empty-state" id="emptyState">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <p>Photo or video preview will appear here</p>
+            </div>
+
+            <!-- Single Image Views -->
+            <img id="originalView" class="preview-img hidden" alt="Original">
+            <img id="cleanedView" class="preview-img hidden" alt="Cleaned">
+
+            <!-- Single Video Views -->
+            <video id="originalVideoView" class="preview-img hidden" controls playsinline loop></video>
+            <video id="cleanedVideoView" class="preview-img hidden" controls playsinline loop></video>
+
+            <!-- Live Watermark Crop/Patch Overlay Preview -->
+            <div class="wm-preview-overlay hidden" id="wmPreviewOverlay">
+              <span class="wm-preview-tag" id="wmPreviewTag">Watermark Area</span>
+            </div>
+
+            <!-- Reels Right-Rail Floating Quick Tools (Active in Reels UI) -->
+            <div class="reels-quick-rail" id="reelsQuickRail">
+              <button type="button" class="rail-btn" data-rail="mode" title="Protection Mode">🛡️</button>
+              <button type="button" class="rail-btn" data-rail="patch" title="Watermark Patch">🩹</button>
+              <button type="button" class="rail-btn" data-rail="exif" title="Camera EXIF">📷</button>
+              <button type="button" class="rail-btn" data-rail="split" title="Split Compare">⇄</button>
+            </div>
+
+            <!-- Split Comparison Slider (Images & Videos) -->
+            <div class="split-slider-container hidden" id="splitSlider">
+              <img id="splitOriginal" class="split-img" alt="Original">
+              <img id="splitCleaned" class="split-img split-overlay" alt="Cleaned">
+              <video id="splitVideoOriginal" class="split-img hidden" autoplay muted loop playsinline></video>
+              <video id="splitVideoCleaned" class="split-img split-overlay hidden" autoplay muted loop
+                playsinline></video>
+              <input type="range" min="0" max="100" value="50" class="split-handle" id="sliderRange">
+              <div class="slider-divider" id="sliderDivider"></div>
+              <span class="slider-tag tag-left">Original</span>
+              <span class="slider-tag tag-right">Cleaned</span>
+            </div>
+          </div>
+
+          <!-- Cleaned Details Summary & Real Before/After Audit -->
+          <div class="cleaned-summary hidden" id="cleanedSummary">
+            <div class="audit-banner" id="auditBanner">
+              <div class="audit-col">
+                <span class="audit-label">BEFORE (Original)</span>
+                <span class="audit-val audit-bad" id="auditBeforeVal">—</span>
+              </div>
+              <div class="audit-arrow">→</div>
+              <div class="audit-col">
+                <span class="audit-label">AFTER (Re-Scan Verified)</span>
+                <span class="audit-val audit-good" id="auditAfterVal">—</span>
+              </div>
+            </div>
+            <div class="summary-stats">
+              <div class="stat-box">
+                <span class="stat-label">C2PA &amp; AI Tags</span>
+                <span class="stat-val val-green" id="auditTagsVal">0 Remaining</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">File Size</span>
+                <span class="stat-val val-green" id="auditSizeVal">—</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SynthID Status</span>
+                <span class="stat-val val-green" id="synthStatus">Disrupted</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Camera Profile</span>
+                <span class="stat-val val-green" id="auditCamVal">Pure 0-Meta</span>
+              </div>
+            </div>
+
+            <div class="download-bar">
+              <a class="btn btn-download" id="downloadBtn" download="cleaned_image.jpg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Save to Phone Gallery</span>
+              </a>
+              <button class="btn btn-share" id="shareBtn" type="button" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+                <span id="shareBtnLabel">Share to Social Apps</span>
+              </button>
+              <button class="btn btn-secondary" id="resetBtn">Clean Another</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Dock (Active on Mobile in Nothing / Material / Synth UIs) -->
+    <nav class="mobile-dock-nav" id="mobileDockNav">
+      <button type="button" class="dock-btn active" data-dock="upload">Studio</button>
+      <button type="button" class="dock-btn" data-dock="preview">Preview</button>
+      <button type="button" class="dock-btn" data-dock="settings">Settings</button>
+      <button type="button" class="dock-btn" data-dock="ui">8 UIs</button>
+    </nav>
+  </div>
+
+  <!-- Cleaning In Progress & Abort Dialog -->
+  <div class="modal-overlay hidden" id="cleaningModal" style="z-index: 5000;">
+    <div class="modal-card cleaning-modal-card">
+      <div class="cleaning-modal-head">
+        <div class="cleaning-ring" aria-hidden="true"></div>
+        <div>
+          <h3 id="cleaningModalTitle">Cleaning In Progress...</h3>
+          <p id="cleaningModalSubtitle">Stripping C2PA manifests &amp; neutralizing SynthID watermarks</p>
+        </div>
+      </div>
+
+      <div class="cleaning-modal-progress">
+        <div class="video-progress-header">
+          <span id="cleaningModalStage">Initializing pipeline...</span>
+          <span id="cleaningModalPct">0%</span>
+        </div>
+        <div class="video-progress-track">
+          <div class="video-progress-bar" id="cleaningModalBar"></div>
+        </div>
+      </div>
+
+      <p class="cleaning-modal-note">
+        Please wait while media is being processed. Preview interactions are paused to keep your device responsive.
+      </p>
+
+      <button type="button" class="btn btn-abort" id="abortCleanBtn">
+        🛑 Abort Cleaning
+      </button>
+    </div>
+  </div>
+
+  <!-- Android Phone Connect Modal -->
+  <div class="modal-overlay hidden" id="phoneModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">📲</span>
+          <h3>Install on Android Phone</h3>
+        </div>
+        <button class="modal-close" id="closePhoneModalBtn" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 16px; text-align: center;">
+          <a href="/AIPurgeStudio.apk" download="AIPurgeStudio.apk" class="btn btn-primary"
+            style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; text-decoration: none; padding: 14px 20px; font-weight: 700; font-size: 1rem; border-radius: 10px; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download Direct APK (AIPurgeStudio.apk)
+          </a>
+          <span style="display: block; font-size: 0.8rem; color: #94a3b8; margin-top: 6px;">
+            ~590 KB • Signed v2+v3 • Supports Photos &amp; Videos Offline
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; margin: 16px 0; color: #64748b; font-size: 0.85rem;">
+          <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.1);"></div>
+          <span style="padding: 0 10px;">OR SCAN TO OPEN / DOWNLOAD ON PHONE</span>
+          <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.1);"></div>
+        </div>
+
+        <p class="modal-desc">
+          Scan this QR code with your Android phone's camera, or open the link below in Chrome:
+        </p>
+
+        <div class="qr-container">
+          <img id="qrCodeImg" alt="QR Code" class="qr-code-img">
+          <a id="phoneUrlLink" href="#" target="_blank" class="phone-link-display">Loading network address...</a>
+        </div>
+
+        <div class="install-instructions">
+          <div class="inst-step">
+            <span class="step-badge">1</span>
+            <div><strong>Connect to Wi-Fi:</strong> Ensure phone is on the same local Wi-Fi.</div>
+          </div>
+          <div class="inst-step">
+            <span class="step-badge">2</span>
+            <div><strong>Open in Chrome:</strong> Scan the QR code or tap the link.</div>
+          </div>
+          <div class="inst-step">
+            <span class="step-badge">3</span>
+            <div><strong>Tap "Install":</strong> Tap the <strong>"Install App"</strong> banner or Chrome menu (⋮) &gt;
+              <em>Add to Home screen</em>.
+            </div>
+          </div>
+        </div>
+
+        <div class="offline-feature-box">
+          <span class="shield-badge">⚡ 100% Offline</span>
+          <p>Once installed, the app works directly on your phone's processor. You can turn off your PC and clean photos
+            without any internet connection!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Version & Share App APK Modal -->
+  <div class="modal-overlay hidden" id="aboutModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">🛡️</span>
+          <h3>About AI Purge Studio</h3>
+        </div>
+        <button class="modal-close" id="closeAboutModalBtn" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="about-hero-card">
+          <img src="icons/icon-192.png" alt="AI Purge Icon" class="about-app-icon">
+          <div class="about-hero-meta">
+            <h4>AI Purge &amp; Anti-SynthID Studio</h4>
+            <div class="about-version-row">
+              <span class="about-ver-pill" id="aboutVersionBadge">Version 2.0.0 (Build 2)</span>
+              <span class="about-runtime-pill" id="aboutRuntimeBadge">100% Offline</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-specs-grid">
+          <div class="about-spec-item">
+            <span class="about-spec-label">Current Version</span>
+            <span class="about-spec-val" id="aboutSpecVersion">v2.0.0</span>
+          </div>
+          <div class="about-spec-item">
+            <span class="about-spec-label">Package Size</span>
+            <span class="about-spec-val" id="aboutApkSize">~615 KB APK</span>
+          </div>
+          <div class="about-spec-item">
+            <span class="about-spec-label">Video Engine</span>
+            <span class="about-spec-val">Hardware MediaCodec + GLES</span>
+          </div>
+          <div class="about-spec-item">
+            <span class="about-spec-label">Camera Profiles</span>
+            <span class="about-spec-val">36 Flagship Phones</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-share-apk" id="shareApkBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span id="shareApkBtnLabel">Share Installable App APK (v2.0.0)</span>
+        </button>
+
+        <p class="about-share-note" id="aboutShareStatus">
+          Send this signed APK directly via WhatsApp, Gmail, Telegram, Drive, or Nearby Share — recipients can tap it to install AI Purge Studio immediately.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
